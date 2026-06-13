@@ -88,13 +88,15 @@ def load_and_train():
 
     df = pd.read_csv(csv_path)
 
-    # — impute —
+    # ========== معالجة القيم المفقودة (NaN) ==========
     for col in ["age", "bmi", "children", "charges"]:
-        df[col].fillna(df[col].mean(), inplace=True)
+        df[col] = df[col].fillna(df[col].mean())
+    
     for col in ["sex", "smoker", "region"]:
-        df[col].fillna(df[col].mode()[0], inplace=True)
+        df[col] = df[col].fillna(df[col].mode()[0])
+    # =================================================
 
-    # — encode —
+    # — encode categorical columns —
     le = LabelEncoder()
     for col in ["sex", "smoker", "region"]:
         df[col] = le.fit_transform(df[col])
@@ -108,7 +110,7 @@ def load_and_train():
 
     scaler = MinMaxScaler()
     X_train_s = scaler.fit_transform(X_train)
-    X_test_s  = scaler.transform(X_test)
+    X_test_s = scaler.transform(X_test)
 
     # — train all models —
     clf1 = LinearRegression()
